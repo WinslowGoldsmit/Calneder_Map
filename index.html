@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1C1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BQ Mobile">
+<meta name="description" content="AI Builder Quest — Phone Companion + Curriculum Map">
+<title>BQ Mobile</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Settings Sheet -->
+<div id="settings-overlay" class="settings-overlay hidden" onclick="app.closeSettings(event)">
+  <div class="settings-sheet" id="settings-sheet">
+    <div class="settings-handle"></div>
+    <div class="settings-title">Your Position</div>
+    <div class="settings-desc">Set where you are in the curriculum. Both tabs use this to show the right content.</div>
+
+    <label class="field-label">Phase (1–4)</label>
+    <div class="phase-selector" id="phase-selector"></div>
+
+    <label class="field-label" style="margin-top:18px;">Month (1–24)</label>
+    <div class="number-stepper">
+      <button class="step-btn" onclick="app.stepField('month',-1)">−</button>
+      <div class="step-value" id="step-month">1</div>
+      <button class="step-btn" onclick="app.stepField('month',1)">+</button>
+    </div>
+
+    <label class="field-label" style="margin-top:14px;">Week (1–4)</label>
+    <div class="number-stepper">
+      <button class="step-btn" onclick="app.stepField('week',-1)">−</button>
+      <div class="step-value" id="step-week">1</div>
+      <button class="step-btn" onclick="app.stepField('week',1)">+</button>
+    </div>
+
+    <button class="btn btn-amber" style="margin-top:24px;" onclick="app.saveSettings()">Save & Close</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="app-name">BQ Mobile</div>
+      <div class="position-pill" id="position-pill">P1 · M1 · W1</div>
+    </div>
+    <button class="settings-btn" onclick="app.openSettings()" aria-label="Settings">⚙</button>
+  </header>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-today" onclick="app.switchTab('today')">📋 Today</button>
+    <button class="tab-btn" id="tab-map" onclick="app.switchTab('map')">🗺 Map</button>
+  </div>
+
+  <!-- TODAY TAB -->
+  <div id="pane-today" class="tab-pane active">
+
+    <!-- Week Goal -->
+    <div class="week-goal-bar" id="week-goal-bar"></div>
+
+    <main class="main-scroll">
+
+      <section class="task-section" id="task-section"></section>
+
+      <div class="time-picker" id="time-picker">
+        <button class="time-btn active" data-time="20" onclick="app.selectTime(this,20)">20 min</button>
+        <button class="time-btn" data-time="5" onclick="app.selectTime(this,5)">5 min</button>
+        <button class="time-btn" data-time="2" onclick="app.selectTime(this,2)">2 min</button>
+      </div>
+
+      <div class="task-detail" id="task-detail"></div>
+
+      <div class="section-divider"></div>
+
+      <section class="log-section">
+        <div class="log-label">WHAT DID YOU DO?</div>
+        <div class="log-input-wrap">
+          <textarea id="log-input" class="log-input"
+            placeholder="Write what you did today… (2–3 lines is enough)"
+            oninput="app.onLogInput()" maxlength="500"></textarea>
+          <button class="mic-btn" id="mic-btn" onclick="app.startVoice()" aria-label="Voice input">🎤</button>
+        </div>
+        <div class="char-count" id="char-count">0 / 500</div>
+      </section>
+
+      <div class="action-area" id="action-area">
+        <button class="btn btn-done" id="btn-done" onclick="app.markDone()">✓ Mark Done & Save</button>
+        <button class="btn btn-copy hidden" id="btn-copy" onclick="app.copyForMainApp()">📋 Copy for Main App</button>
+      </div>
+
+      <div class="undo-row" id="undo-row"></div>
+
+      <div class="section-divider"></div>
+
+      <section class="recent-section">
+        <div class="recent-label">RECENT PHONE DAYS</div>
+        <div id="recent-logs"></div>
+      </section>
+
+      <div style="height:40px;"></div>
+    </main>
+
+  </div><!-- /pane-today -->
+
+  <!-- MAP TAB -->
+  <div id="pane-map" class="tab-pane hidden">
+    <div class="map-scroll">
+
+      <!-- Progress Bar -->
+      <div class="map-progress-wrap" id="map-progress-wrap"></div>
+
+      <!-- Search -->
+      <div class="map-search-wrap">
+        <input type="text" id="map-search" class="map-search"
+          placeholder="Search concepts, topics, skills…"
+          oninput="app.searchMap(this.value)">
+      </div>
+
+      <!-- Phase Accordion -->
+      <div id="map-content"></div>
+
+      <div style="height:40px;"></div>
+    </div>
+  </div><!-- /pane-map -->
+
+  <!-- Install Banner -->
+  <div class="install-banner hidden" id="install-banner">
+    <span>Add to Home Screen for offline use</span>
+    <button onclick="app.installPWA()">Install</button>
+    <button onclick="app.dismissInstall()">✕</button>
+  </div>
+
+</div><!-- /app -->
+
+<script src="mobile-data.js"></script>
+<script src="map-data.js"></script>
+<script src="mobile-app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
